@@ -1,0 +1,29 @@
+{% extends "core/base.html" %}
+{% load payload_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{% icon 'time' %} {{ title }}</h1>
+  <form method="post" class="stack" data-unsaved-warning>{% csrf_token %}
+    {{ form }}
+    {{ pauses.management_form }}
+    {% if pauses.non_form_errors %}<div class="errorlist">{{ pauses.non_form_errors }}</div>{% endif %}
+    <h2>Pauses</h2>
+    <p class="muted">Leave the end empty only for a pause that is still open. Use the blank rows to add pauses.</p>
+    {% for f in pauses %}
+    <fieldset class="pause">
+      {{ f }}
+    </fieldset>
+    {% endfor %}
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Save</button>
+      <a class="btn" href="{% url 'main' %}">Cancel</a>
+    </div>
+  </form>
+  {% if entry %}
+  <form method="post" action="{% url 'entry_delete' entry.pk %}" class="danger-zone">{% csrf_token %}
+    <button class="btn btn-danger" type="submit" data-confirm="Delete this time entry permanently? This cannot be undone.">{% icon 'delete' %} Delete entry</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

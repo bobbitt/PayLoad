@@ -1,0 +1,26 @@
+{% extends "core/base.html" %}
+{% load payload_tags %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{% icon 'audit' %} Audit log</h1>
+  <p class="muted">Read-only. Visible to Auditors only.</p>
+  <form method="get" class="stack filters">
+    <label>Event type starts with <input name="event" value="{{ event }}" placeholder="auth. / time_entry. / user. / task."></label>
+    <label>Actor username <input name="actor" value="{{ actor }}"></label>
+    <div class="actions"><button class="btn btn-primary" type="submit">Filter</button><a class="btn" href="{% url 'audit' %}">Reset</a></div>
+  </form>
+  <div class="table-wrap"><table class="grid">
+    <thead><tr><th>When</th><th>Actor</th><th>Event</th><th>Object</th><th>Detail</th><th>IP</th></tr></thead>
+    <tbody>{% for r in page %}
+      <tr><td>{{ r.timestamp|date:"Y-m-d H:i:s" }}</td><td>{{ r.actor_username|default:"—" }}</td><td>{{ r.event_type }}</td>
+      <td>{{ r.object_type }} {{ r.object_id }}</td><td class="mono">{{ r.detail }}</td><td>{{ r.ip_address|default:"" }}</td></tr>
+    {% empty %}<tr><td colspan="6" class="muted">No records.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="center">
+    {% if page.has_previous %}<a class="btn" href="?{{ params }}&page={{ page.previous_page_number }}">Newer</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a class="btn" href="?{{ params }}&page={{ page.next_page_number }}">Older</a>{% endif %}
+  </p>
+</section>
+{% endblock %}

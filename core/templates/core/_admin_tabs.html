@@ -1,0 +1,7 @@
+{% load payload_tags %}
+<nav class="tabs" aria-label="Admin sections">
+  <a href="{% url 'manage_ref' 'clients' %}" class="{% if tab == 'clients' %}active{% endif %}">{% icon 'client' %} Clients</a>
+  <a href="{% url 'manage_ref' 'projects' %}" class="{% if tab == 'projects' %}active{% endif %}">{% icon 'project' %} Projects</a>
+  <a href="{% url 'manage_ref' 'tasks' %}" class="{% if tab == 'tasks' %}active{% endif %}">{% icon 'task' %} Tasks</a>
+  <a href="{% url 'manage_users' %}" class="{% if tab == 'users' %}active{% endif %}">{% icon 'admin' %} Users</a>
+</nav>

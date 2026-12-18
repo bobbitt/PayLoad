@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% load payload_tags %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{% icon 'login' %} Sign in</h1>
+  {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="stack">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {{ form }}
+    <button class="btn btn-primary" type="submit">{% icon 'login' %} Sign in</button>
+  </form>
+  <p class="muted"><a href="{% url 'password_forgot' %}">Forgot your password?</a></p>
+</section>
+{% endblock %}

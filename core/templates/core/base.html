@@ -1,0 +1,40 @@
+{% load static payload_tags %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>{% block title %}PayLoad{% endblock %} · PayLoad</title>
+<link rel="stylesheet" href="{% static 'css/payload.css' %}">
+<script src="{% static 'js/payload.js' %}" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{% url 'main' %}"><span class="brand-name">Pay<span class="accent">Load</span></span>
+    <span class="tagline">Initial Access Billing</span></a>
+  {% if user.is_authenticated %}
+  <div class="topbar-actions">
+    {% if user.role == 'auditor' %}<a class="btn btn-ghost" href="{% url 'audit' %}" title="Audit log">{% icon 'audit' %}<span class="lbl">Audit log</span></a>{% endif %}
+    <a class="btn btn-ghost" href="{% url 'account' %}" title="Account">{{ user.username }}</a>
+    <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}
+      <button class="btn btn-ghost" type="submit" title="Log out">{% icon 'logout' %}<span class="lbl">Logout</span></button>
+    </form>
+  </div>
+  {% endif %}
+</header>
+<main class="container {% if user.is_authenticated %}with-nav{% endif %}">
+  {% if messages %}<div class="flashes">{% for m in messages %}
+    <div class="flash flash-{{ m.tags }}" role="{% if m.tags == 'error' %}alert{% else %}status{% endif %}">{{ m }}</div>{% endfor %}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+{% if user.is_authenticated %}
+<nav class="bottom-nav" aria-label="Primary">
+  {% with current=request.resolver_match.url_name %}
+  <a href="{% url 'main' %}" class="{% if current == 'main' %}active{% endif %}">{% icon 'home' %}<span>Main</span></a>
+  <a href="{% url 'reports' %}" class="{% if current == 'reports' %}active{% endif %}">{% icon 'report' %}<span>Reports</span></a>
+  {% if user.role == 'admin' %}<a href="{% url 'manage' %}" class="{% if 'manage' in current %}active{% endif %}">{% icon 'admin' %}<span>Admin</span></a>{% endif %}
+  {% endwith %}
+</nav>
+{% endif %}
+</body>
+</html>

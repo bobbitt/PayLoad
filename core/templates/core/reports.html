@@ -1,0 +1,62 @@
+{% extends "core/base.html" %}
+{% load payload_tags %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{% icon 'report' %} Reports</h1>
+  <form method="get" class="stack filters">
+    <input type="hidden" name="f" value="1">
+    {{ form }}
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Apply filters</button>
+      <a class="btn" href="{% url 'reports' %}">Reset filters</a>
+    </div>
+  </form>
+</section>
+{% if report %}
+<section class="card">
+  <div class="report-head">
+    <h2>{% if detail %}Detailed report{% else %}Summary{% endif %}</h2>
+    <div class="actions">
+      {% if detail %}<a class="btn" href="?{{ qs }}">Collapse</a>{% else %}<a class="btn" href="?{{ qs }}&detail=1">Expand</a>{% endif %}
+      <a class="btn" href="{% url 'reports_export' %}?{{ qs }}{% if detail %}&detail=1{% endif %}" title="Export CSV">{% icon 'export' %} Export</a>
+    </div>
+  </div>
+  <dl class="kv totals">
+    <dt>Total elapsed</dt><dd>{{ report.totals.elapsed|dur }}</dd>
+    <dt>Total paused</dt><dd>{{ report.totals.paused|dur }}</dd>
+    <dt>Total billable</dt><dd>{{ report.totals.billable|dur }}</dd>
+    <dt>Total value</dt><dd><strong>{{ report.totals.value|dollars }}</strong></dd>
+  </dl>
+  {% if not detail %}
+    <h3>{% icon 'client' %} By client</h3>{% include "core/_breakdown.html" with bucket=report.by_client %}
+    <h3>{% icon 'project' %} By project</h3>{% include "core/_breakdown.html" with bucket=report.by_project %}
+    <h3>{% icon 'task' %} By task</h3>{% include "core/_breakdown.html" with bucket=report.by_task %}
+  {% else %}
+    <p class="muted">Times are prorated to the selected range. Generated {{ generated|date:"Y-m-d H:i:s" }}.</p>
+    <div class="table-wrap"><table class="grid">
+      <thead><tr><th>Date</th><th>User</th><th>Client</th><th>Project</th><th>Task</th><th>Start</th><th>End</th>
+        <th>Elapsed</th><th>Paused</th><th>Billable</th><th>Rate</th><th>Value</th><th>Submitted</th><th>Notes</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+      {% for r in report.rows %}
+      <tr>
+        <td>{{ r.entry.start|date:"Y-m-d" }}</td><td>{{ r.entry.user.username }}</td><td>{{ r.entry.client.name }}</td>
+        <td>{{ r.entry.project.name }}</td><td>{{ r.entry.task.name }}</td>
+        <td>{{ r.entry.start|date:"Y-m-d H:i:s" }}</td><td>{% if r.entry.end %}{{ r.entry.end|date:"Y-m-d H:i:s" }}{% else %}running{% endif %}</td>
+        <td>{{ r.metrics.elapsed|dur }}</td><td>{{ r.metrics.paused|dur }}</td><td>{{ r.metrics.billable|dur }}</td>
+        <td>{{ r.entry.rate|dollars }}</td><td>{{ r.metrics.value|dollars }}</td>
+        <td>{% if r.entry.submitted %}Yes{% else %}No{% endif %}</td><td>{{ r.entry.notes|linebreaksbr }}</td>
+        {% if can_edit %}<td><a href="{% url 'entry_edit' r.entry.pk %}" title="Edit">{% icon 'edit' %}</a></td>{% endif %}
+      </tr>
+      {% for p in r.pauses %}<tr class="pause-row"><td colspan="5" class="right">{% icon 'pause' %} Pause</td>
+        <td>{{ p.0|date:"Y-m-d H:i:s" }}</td><td>{{ p.1|date:"Y-m-d H:i:s" }}</td><td colspan="8">{{ p.1|dur_between:p.0 }}</td></tr>{% endfor %}
+      {% empty %}<tr><td colspan="15" class="muted">No time entries match these filters.</td></tr>
+      {% endfor %}
+      </tbody>
+      <tfoot><tr><th colspan="7">Total</th><th>{{ report.totals.elapsed|dur }}</th><th>{{ report.totals.paused|dur }}</th>
+        <th>{{ report.totals.billable|dur }}</th><th></th><th>{{ report.totals.value|dollars }}</th><th colspan="3"></th></tr></tfoot>
+    </table></div>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

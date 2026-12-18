@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}
+{% load payload_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{% if icon %}{% icon icon %} {% endif %}{{ title }}</h1>
+  {% if help %}<p class="muted">{{ help }}</p>{% endif %}
+  <form method="post" class="stack" data-unsaved-warning {% if autotz %}data-autotz{% endif %}>{% csrf_token %}
+    {% if token %}<input type="hidden" name="token" value="{{ token }}">{% endif %}
+    {{ form }}
+    <div class="actions">
+      <button class="btn {% if danger %}btn-danger{% else %}btn-primary{% endif %}" type="submit">{{ submit }}</button>
+      {% if cancel %}<a class="btn" href="{% if cancel|length == 2 %}{% url cancel.0 cancel.1 %}{% else %}{% url cancel.0 %}{% endif %}">Cancel</a>{% elif not public %}<a class="btn" href="{% url 'main' %}">Cancel</a>{% endif %}
+    </div>
+  </form>
+  {% if extra_link %}<p><a href="{% url extra_link.1 %}">{{ extra_link.0 }}</a></p>{% endif %}
+</section>
+{% endblock %}

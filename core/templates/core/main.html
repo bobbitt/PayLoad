@@ -1,0 +1,56 @@
+{% extends "core/base.html" %}
+{% load payload_tags %}
+{% block title %}Main{% endblock %}
+{% block content %}
+{% if not auditor %}
+  {% if open %}
+  <section class="card live" id="live" data-status="{{ open.status }}" data-elapsed="{{ m.elapsed|secs }}"
+           data-paused="{{ m.paused|secs }}" data-rate="{{ open.rate|plain }}" data-poll-url="{% url 'api_current' %}">
+    <div class="live-head">
+      <span class="badge {% if open.status == 'paused' %}badge-warn{% else %}badge-live{% endif %}">{{ open.get_status_display }}</span>
+      <button class="btn btn-small" type="button" data-toggle-details>Details</button>
+    </div>
+    <div class="big-clock" aria-live="off"><span data-live="billable">{{ m.billable|dur }}</span></div>
+    <div class="muted center">billable time</div>
+    <div class="big-value"><span data-live="value">{{ m.value|dollars }}</span> <span class="muted">@ {{ open.rate|dollars }}/h</span></div>
+    <dl class="kv">
+      <dt>{% icon 'client' %} Client</dt><dd>{{ open.client.name }}</dd>
+      <dt>{% icon 'project' %} Project</dt><dd>{{ open.project.name }}</dd>
+      <dt>{% icon 'task' %} Task</dt><dd>{{ open.task.name }}</dd>
+      <dt>{% icon 'time' %} Started</dt><dd>{{ open.start|date:"Y-m-d H:i:s" }}</dd>
+      <dt>Elapsed</dt><dd data-live="elapsed">{{ m.elapsed|dur }}</dd>
+      <dt>Paused</dt><dd data-live="paused">{{ m.paused|dur }}</dd>
+    </dl>
+    {% if pauses %}<div class="details" hidden><h3>Pauses</h3><ul class="plain">{% for p in pauses %}
+      <li>{{ p.start|date:"H:i:s" }} → {% if p.end %}{{ p.end|date:"H:i:s" }} ({{ p.duration|dur }}){% else %}paused now{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+    <div class="actions big">
+      {% if open.status == 'active' %}
+      <form method="post" action="{% url 'entry_pause' open.pk %}">{% csrf_token %}<button class="btn btn-warn" type="submit">{% icon 'pause' %} Pause</button></form>
+      {% else %}
+      <form method="post" action="{% url 'entry_resume' open.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit">{% icon 'resume' %} Resume</button></form>
+      {% endif %}
+      <a class="btn btn-danger" href="{% url 'entry_stop' open.pk %}">{% icon 'stop' %} Stop</a>
+      <a class="btn" href="{% url 'entry_edit' open.pk %}">{% icon 'edit' %} Edit</a>
+    </div>
+  </section>
+  {% else %}
+  <section class="card center">
+    <form method="post" action="{% url 'start' %}">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
+      <button class="btn btn-primary btn-xl" type="submit">{% icon 'start' %} Log New Time Entry</button></form>
+    <p><a href="{% url 'entry_new' %}">{% icon 'edit' %} Add a past entry</a></p>
+  </section>
+  {% endif %}
+  <section class="card {% if unsubmitted %}notice-warn{% else %}notice-ok{% endif %}">
+    {% if unsubmitted %}<strong>{{ unsubmitted }}</strong> time entr{{ unsubmitted|pluralize:"y,ies" }} not yet submitted.
+    {% else %}🎉 Nice work — every time entry is submitted. Great job keeping up with your admin!{% endif %}
+  </section>
+{% else %}
+  <section class="card"><h1>All users' time entries</h1><p class="muted">Read-only view. Use Reports for details, pauses and export.</p></section>
+{% endif %}
+<section>
+  <h2>Recent time entries</h2>
+  {% if rows %}<ul class="plain entries">{% for r in rows %}{% include "core/_entry_row.html" %}{% endfor %}</ul>
+  {% else %}<p class="muted">No time entries yet.</p>{% endif %}
+  {% if has_more %}<p class="center"><a class="btn" href="?limit={{ next_limit }}">Show more</a></p>{% endif %}
+</section>
+{% endblock %}

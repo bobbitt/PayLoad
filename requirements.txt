@@ -1,0 +1,7 @@
+# Refresh with `pip install -U -r requirements.txt` and audit with `pip-audit`.
+Django>=5.2,<5.3          # 5.2 LTS
+mysqlclient>=2.2          # MariaDB driver (needs libmariadb-dev + build tools)
+argon2-cffi>=23.1         # Argon2id password hashing
+whitenoise>=6.7           # static file serving
+gunicorn>=22.0            # WSGI server
+python-dotenv>=1.0        # .env loading

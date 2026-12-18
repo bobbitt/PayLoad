@@ -1,0 +1,20 @@
+{% load payload_tags %}
+<li class="entry {% if not r.entry.submitted and not r.entry.is_open %}unsubmitted{% endif %}">
+  <div class="entry-head">
+    <strong>{% icon 'client' %} {{ r.entry.client.name }}</strong>
+    <span class="value">{{ r.m.value|dollars }}</span>
+  </div>
+  <div class="entry-meta">{% icon 'project' %} {{ r.entry.project.name }} · {% icon 'task' %} {{ r.entry.task.name }}</div>
+  <div class="entry-meta">{% icon 'time' %} {{ r.entry.start|date:"Y-m-d H:i" }} → {% if r.entry.end %}{{ r.entry.end|date:"Y-m-d H:i" }}{% else %}running{% endif %}
+    · billable {{ r.m.billable|dur }}{% if auditor %} · {{ r.entry.user.username }}{% endif %}</div>
+  <div class="entry-actions">
+    {% if r.entry.submitted %}<span class="badge badge-ok">Submitted</span>{% else %}<span class="badge badge-warn">Not submitted</span>{% endif %}
+    {% if not auditor %}
+      <a class="btn btn-small" href="{% url 'entry_edit' r.entry.pk %}" title="Edit">{% icon 'edit' %}<span class="lbl">Edit</span></a>
+      {% if not r.entry.is_open %}
+      <form method="post" action="{% url 'entry_submitted' r.entry.pk %}" class="inline">{% csrf_token %}
+        <button class="btn btn-small" type="submit">{% if r.entry.submitted %}Mark not submitted{% else %}Mark submitted{% endif %}</button></form>
+      {% endif %}
+    {% endif %}
+  </div>
+</li>

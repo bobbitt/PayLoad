@@ -1,0 +1,28 @@
+{% extends "core/base.html" %}
+{% load payload_tags %}
+{% block title %}Admin · {{ label }}{% endblock %}
+{% block content %}
+{% include "core/_admin_tabs.html" with tab=kind %}
+<section class="card">
+  <h2>{% icon icon %} Add</h2>
+  <form method="post" class="stack" data-unsaved-warning>{% csrf_token %}{{ form }}
+    <button class="btn btn-primary" type="submit">Add</button></form>
+</section>
+<section class="card">
+  <h2>{{ label }}</h2>
+  <div class="table-wrap"><table class="grid">
+    <thead><tr><th>Name</th>{% if kind == 'tasks' %}<th>{% icon 'rate' %} Rate</th>{% endif %}<th>Status</th><th></th></tr></thead>
+    <tbody>{% for o in items %}
+      <tr class="{% if not o.is_active %}inactive{% endif %}"><td>{{ o.name }}</td>
+        {% if kind == 'tasks' %}<td>{{ o.hourly_rate|dollars }}/h</td>{% endif %}
+        <td>{% if o.is_active %}<span class="badge badge-ok">Active</span>{% else %}<span class="badge">Inactive</span>{% endif %}</td>
+        <td class="row-actions">
+          <a class="btn btn-small" href="{% url 'manage_ref_edit' kind o.pk %}">{% icon 'edit' %} Edit</a>
+          <form method="post" action="{% url 'manage_ref_toggle' kind o.pk %}" class="inline">{% csrf_token %}
+            {% if o.is_active %}<button class="btn btn-small btn-danger" type="submit" data-confirm="Deactivate {{ o.name }}? Historical time entries are kept.">Deactivate</button>
+            {% else %}<button class="btn btn-small" type="submit">Reactivate</button>{% endif %}</form>
+        </td></tr>
+    {% empty %}<tr><td colspan="4" class="muted">None yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

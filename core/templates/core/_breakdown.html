@@ -1,0 +1,4 @@
+{% load payload_tags %}
+{% if bucket %}<div class="table-wrap"><table class="grid"><thead><tr><th>Name</th><th>Elapsed</th><th>Paused</th><th>Billable</th><th>Value</th></tr></thead><tbody>
+{% for name, t in bucket.items %}<tr><td>{{ name }}</td><td>{{ t.elapsed|dur }}</td><td>{{ t.paused|dur }}</td><td>{{ t.billable|dur }}</td><td>{{ t.value|dollars }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">No data.</p>{% endif %}

@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block title %}Reset password{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Reset password</h1>
+  {% if done %}<div class="flash flash-success" role="status">{{ message }}</div>
+  {% else %}
+  <form method="post" class="stack">{% csrf_token %}{{ form }}
+    <button class="btn btn-primary" type="submit">Email me a reset link</button></form>
+  {% endif %}
+  <p class="muted"><a href="{% url 'login' %}">Back to sign in</a></p>
+</section>
+{% endblock %}

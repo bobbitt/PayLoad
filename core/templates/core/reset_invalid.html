@@ -1,0 +1,5 @@
+{% extends "core/base.html" %}
+{% block title %}Link not valid{% endblock %}
+{% block content %}<section class="card narrow"><h1>Link not valid</h1>
+<p>This link is invalid, expired or has already been used.</p>
+<p><a class="btn" href="{% url 'password_forgot' %}">Request a new link</a></p></section>{% endblock %}
